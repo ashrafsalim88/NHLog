@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Punch IN/OUT - Mobile Simulation</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <h2>Simulate Mobile Punch</h2>
+
+    <button id="punchInNow" style="background: rgb(65, 158, 78); width: 180px; height: 180px;">Punch IN Now</button>
+    <button id="punchOutNow" style="background: rgb(243, 5, 5); width: 180px; height: 180px;">Punch OUT Now</button>
+
+    <script>
+        const DEVICE_UUID = "00008120-0001251C0A22201E"; 
+        const EMPLOYEE_NAME = "ASHRAF BAHNASAWI";
+        const EMPLOYEE_NUMBER = "9991";
+        const MACHINE_ID = "NHC Mobile Machine";
+        const LOCATION = "NHCI - BLD- Musa ibn Nusair St";
+
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function getCurrentTimeStr() {
+            const now = new Date();
+            const hour = now.getHours().toString().padStart(2, '0');
+            const minute = now.getMinutes().toString().padStart(2, '0');
+            return `${hour}:${minute}`;
+        }
+
+        function sendPunch(punchType) {
+            const payload = [{
+                day: getTodayDate(),
+                employeeName: EMPLOYEE_NAME,
+                employeeNumber: EMPLOYEE_NUMBER,
+                machineId: MACHINE_ID,
+                deviceId: DEVICE_UUID,
+                punchTime: getCurrentTimeStr(),
+                punchLocation: LOCATION,
+                type: punchType,
+                punchMethod: "Map"
+            }];
+
+            $.ajax({
+                url: "https://erp.nhc.sa//NHC-PROD-OTL/resources/insertEmployeePunche",
+                method: "POST",
+                headers: {
+                    "Authorization": "YXBwc3BybzpBcHBzcHJvMTIz",
+                    "Content-Type": "application/json",
+                    "Origin": "https://localhost",
+                    "X-Requested-With": "sa.nhc.fusionsshr",
+                    "sec-ch-ua-platform": "\"iOS\"",
+                    "sec-ch-ua": "\"iOS WebView\";v=\"129\", \"Not=A?Brand\";v=\"8\", \"Chromium\";v=\"129\"",
+                    "sec-ch-ua-mobile": "?1",
+                    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+                    "Referer": "https://localhost/"
+                },
+                data: JSON.stringify(payload),
+                success: function (response) {
+                    alert(`${punchType} punch sent successfully!`);
+                    console.log(response);
+                },
+                error: function (xhr, status, error) {
+                    alert(`Failed to send ${punchType} punch.`);
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        $("#punchInNow").click(() => sendPunch("IN"));
+        $("#punchOutNow").click(() => sendPunch("OUT"));
+    </script>
+
+</body>
+</html>
